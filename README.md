@@ -5,7 +5,7 @@ A lecture on designing a complete AI solution, plus AI Feud, a team game show fo
 | File | What it is |
 |---|---|
 | `ai-feud.html` | AI Feud, a two-team game show on Unit 7, run by the instructor on the shared screen. The questions are locked with a host passcode. |
-| `mind-map.html` | A clickable mind map of Unit 7. Select a box to open it and see the definition, an example, and a question for the class. **Next** walks the map in lecture order. |
+| `mind-map.html` | A clickable mind map of Unit 7 for self-study. Select a box to open it. Each topic ends in an **Apply it** example with a space to write your own response. |
 | `index.html` | The Unit 7 lecture. Six parts: comprehensive AI solution design, AI workflow integration, ethical AI implementation frameworks, responsible AI development, data selection justification, and go, fix, or stop. Runs in any browser. |
 
 ## Using the lecture
