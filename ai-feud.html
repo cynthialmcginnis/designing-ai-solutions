@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Feud · ARIN 320 Unit 7 AI Lab Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1a4a;--blue:#1846c8;--blue2:#2e6bff;--gold:#ffc83d;--gold2:#ffe48a;--red:#e0262f;--ink:#0b1430;--ok:#2fd27a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#050b24;color:#fff;font-family:"Source Sans 3",Arial,sans-serif}
+body{background:radial-gradient(1200px 700px at 50% -10%,#2a4fd6 0%,#0d1e66 45%,#050b24 100%)}
+.beams{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.beams i{position:absolute;top:-20%;width:26vw;height:140%;background:linear-gradient(180deg,rgba(255,240,180,.22),rgba(255,240,180,0) 70%);filter:blur(6px);transform-origin:top center;animation:sweep 9s ease-in-out infinite alternate}
+.beams i:nth-child(1){left:5%;animation-delay:-2s}.beams i:nth-child(2){left:37%;animation-duration:11s}.beams i:nth-child(3){left:69%;animation-delay:-5s}
+@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:1;padding:1.2vh 2vw}
+.screen.on{display:flex}
+#sMain,#sFast{padding-top:5.2vh}
+.logo{font-family:Anton,Impact,sans-serif;font-size:min(13vw,19vh);line-height:.9;letter-spacing:.02em;background:linear-gradient(180deg,#fff6c9 0%,#ffc83d 45%,#e08a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #7a3c00) drop-shadow(0 18px 30px rgba(0,0,0,.6));text-align:center}
+.tag{font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2);font-size:min(2.2vw,3vh);text-align:center}
+.panel{background:rgba(5,14,50,.78);border:3px solid var(--gold);border-radius:22px;box-shadow:0 0 0 6px rgba(255,200,61,.15),0 30px 60px rgba(0,0,0,.5);padding:2.2vh 2.4vw}
+button{font-family:inherit;cursor:pointer}
+.big{font-weight:900;font-size:min(2.4vw,3.2vh);border:none;border-radius:14px;padding:.55em 1.2em;background:linear-gradient(180deg,#ffe48a,#ffc83d 50%,#e59a00);color:#3a1d00;box-shadow:0 5px 0 #8a4b00,0 12px 20px rgba(0,0,0,.35)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #8a4b00}
+.ghost{font-weight:700;font-size:min(1.7vw,2.4vh);border:2px solid var(--gold);background:transparent;color:var(--gold2);border-radius:12px;padding:.45em 1em}
+.red{background:linear-gradient(180deg,#ff6b6b,#e0262f 55%,#a5121a);color:#fff;box-shadow:0 5px 0 #5c070c,0 12px 20px rgba(0,0,0,.35)}
+.green{background:linear-gradient(180deg,#7dffb3,#2fd27a 55%,#13914c);color:#03291a;box-shadow:0 5px 0 #0a5a2e,0 12px 20px rgba(0,0,0,.35)}
+input.tn{font:700 min(2.6vw,3.6vh) "Source Sans 3",sans-serif;padding:.3em .5em;border-radius:12px;border:3px solid var(--gold);background:#0a1a4a;color:#fff;width:100%}
+label.l{display:block;font-weight:700;color:var(--gold2);font-size:min(1.6vw,2.2vh);margin:.8vh 0 .3vh;letter-spacing:.06em;text-transform:uppercase}
+.rules{font-size:min(1.75vw,2.45vh);line-height:1.45;color:#dfe7ff;margin:0;padding-left:1.2em}
+.rules b{color:var(--gold2)}
+/* top bar */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;width:100%;max-width:1500px}
+.team{display:flex;align-items:center;gap:1vw;background:rgba(5,14,50,.75);border:3px solid #3f63d9;border-radius:18px;padding:1vh 1.2vw;transition:.3s}
+.team.r{flex-direction:row-reverse;text-align:right}
+.team.ctl{border-color:var(--gold);box-shadow:0 0 30px rgba(255,200,61,.55)}
+.team .nm{font-weight:900;font-size:min(2.6vw,3.6vh);line-height:1.05;flex:1;cursor:pointer}
+.team .nm small{display:block;font-size:.5em;color:var(--gold2);letter-spacing:.12em;text-transform:uppercase;font-weight:700;min-height:1.2em}
+.score{font-family:Anton,Impact,sans-serif;font-size:min(5vw,7vh);min-width:2.6em;text-align:center;background:#000a2e;border:3px solid var(--gold);border-radius:12px;padding:0 .2em;color:var(--gold);text-shadow:0 0 18px rgba(255,200,61,.6)}
+.bankbox{text-align:center}
+.bankbox .lbl{font-weight:900;letter-spacing:.25em;color:var(--gold2);font-size:min(1.4vw,2vh)}
+.bankbox .score{font-size:min(6vw,8.5vh);min-width:2.2em;margin:0 auto}
+.bankbox .turnbox{font-size:min(3.4vw,4.8vh);padding:.25em .5em;min-width:4.5em}
+.rlabel{margin-top:1vh;font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:min(1.6vw,2.3vh);color:#fff;background:linear-gradient(90deg,transparent,rgba(255,200,61,.35),transparent);padding:.2em 2em}
+.q{margin:1.2vh 0 1.4vh;max-width:1400px;text-align:center;font-weight:900;font-size:min(3.4vw,4.8vh);line-height:1.15;text-shadow:0 3px 0 #000a2e,0 0 26px rgba(80,130,255,.6)}
+/* board */
+.board{position:relative;width:min(92vw,1320px);padding:2vh 1.6vw;border-radius:26px;background:linear-gradient(180deg,#14309a,#0a1a5c);border:6px solid var(--gold);box-shadow:0 0 0 8px #7a4b00,0 30px 80px rgba(0,0,0,.6)}
+.bulbs{position:absolute;inset:-6px;border-radius:26px;pointer-events:none}
+.bulbs i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff7d0;box-shadow:0 0 10px 3px rgba(255,220,120,.9);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:1.2vh 1.4vw}
+.tile{height:min(9.2vh,90px);perspective:1000px;cursor:pointer}
+.tile .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.tile.open .in{transform:rotateX(180deg)}
+.tile .f,.tile .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center}
+.tile .f{background:linear-gradient(180deg,#2e6bff,#1236a8);border:3px solid #8fb0ff;justify-content:center;box-shadow:inset 0 0 20px rgba(0,0,0,.4)}
+.tile .f span{font-family:Anton,Impact,sans-serif;font-size:min(4.2vw,6vh);width:1.5em;height:1.5em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#4f86ff,#0a1f7a);border:3px solid #cfe0ff;color:#fff;text-shadow:0 2px 0 #000}
+.tile.empty .f{background:linear-gradient(180deg,#0d2370,#081648);border-color:#22398a;cursor:default}
+.tile.empty .f span{display:none}
+.tile .b{transform:rotateX(180deg);background:linear-gradient(180deg,#fff,#dfe8ff);border:3px solid var(--gold);color:var(--ink);justify-content:space-between;padding:0 0 0 1.1vw;overflow:hidden}
+.tile .b .a{font-weight:900;font-size:min(2.5vw,3.6vh);line-height:1.05;text-transform:uppercase}
+.tile .b .p{font-family:Anton,Impact,sans-serif;font-size:min(3.8vw,5.4vh);height:100%;display:flex;align-items:center;padding:0 1vw;background:linear-gradient(180deg,#1846c8,#0a1a5c);color:#fff;min-width:2.2em;justify-content:center}
+.tile.missed .b{background:linear-gradient(180deg,#f2f2f2,#cfd6e6);color:#5a6378}
+.tile.missed .b .p{background:#5a6378}
+/* strikes */
+.strikes{display:flex;gap:1vw;justify-content:center;margin:1.4vh 0 .6vh;min-height:min(6vh,60px)}
+.strikes i{font-style:normal;font-family:Anton,Impact,sans-serif;font-size:min(5vw,6.5vh);line-height:1;color:var(--red);width:1.3em;text-align:center;border:3px solid rgba(224,38,47,.35);border-radius:10px;background:rgba(0,0,0,.25)}
+.strikes i.off{color:transparent}
+/* host bar */
+.host{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.8vw;align-items:center;justify-content:center;flex-wrap:wrap;padding:1vh 1vw 1.3vh;background:linear-gradient(0deg,rgba(2,6,24,.95),rgba(2,6,24,.65));border-top:2px solid rgba(255,200,61,.35);z-index:5}
+.host .st{font-weight:700;color:#dfe7ff;font-size:min(1.6vw,2.3vh);margin-right:.6vw;max-width:34vw}
+.host .st b{color:var(--gold2)}
+.host .gv{display:inline-flex;gap:.4vw;align-items:center;color:#9fb0d8;font-weight:700;font-size:min(1.3vw,1.9vh);margin-left:1vw;padding-left:1vw;border-left:1px solid rgba(255,200,61,.35)}
+.host .gv button{font-size:min(1.3vw,1.9vh);padding:.35em .7em}
+.host button{font-size:min(1.55vw,2.2vh);padding:.45em 1em}
+.mini{position:fixed;right:1vw;top:.7vh;display:flex;gap:.5vw;z-index:6}
+.mini button{font:700 13px "Source Sans 3",sans-serif;background:rgba(5,14,50,.8);color:#cfdcff;border:1px solid #3f63d9;border-radius:8px;padding:5px 10px}
+/* big X */
+#bigx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;gap:2vw}
+#bigx.on{display:flex}
+#bigx i{font-style:normal;font-family:Anton,Impact,sans-serif;color:var(--red);font-size:min(38vw,60vh);line-height:.8;text-shadow:0 0 0 #fff,0 0 40px rgba(255,0,0,.7),0 10px 0 #5c070c;-webkit-text-stroke:8px #fff;animation:xpop .9s ease}
+@keyframes xpop{0%{transform:scale(.3) rotate(-20deg);opacity:0}30%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+#flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:19;pointer-events:none}
+#flash.on{display:flex}
+#flash div{font-family:Anton,Impact,sans-serif;font-size:min(9vw,14vh);color:var(--gold);text-shadow:0 6px 0 #7a3c00,0 0 40px rgba(255,200,61,.8);animation:xpop 1.6s ease;text-align:center;line-height:1}
+#flash div small{display:block;font-size:.4em;color:#fff;letter-spacing:.1em}
+/* fast feud */
+.ff{width:min(94vw,1400px);margin-top:1vh}
+.ff table{width:100%;border-collapse:separate;border-spacing:0 1vh}
+.ff td{background:linear-gradient(180deg,#14309a,#0a1a5c);border-top:3px solid #4f7cff;border-bottom:3px solid #071442;padding:.6vh .7vw;font-size:min(1.8vw,2.6vh);vertical-align:middle}
+.ff td:first-child{border-radius:12px 0 0 12px;font-weight:700;width:34%;line-height:1.2}
+.ff td:last-child{border-radius:0 12px 12px 0}
+.ff input{width:100%;font:900 min(2.1vw,3vh) "Source Sans 3",sans-serif;background:#fff;color:var(--ink);border:none;border-radius:8px;padding:.25em .45em;text-transform:uppercase}
+.ff input.pts{width:3.2em;text-align:center;font-family:Anton,Impact,sans-serif;background:#000a2e;color:var(--gold);border:2px solid var(--gold)}
+.ff .col.hide input:not(.pts){color:transparent;text-shadow:0 0 14px rgba(0,0,0,.9);background:#9fb0d8}
+.ff .col.hide input.pts{color:transparent}
+.ff .shown{font-family:Anton,Impact,sans-serif;color:var(--gold);font-size:min(3vw,4.2vh);min-width:2em;text-align:center;display:inline-block}
+.ffhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(94vw,1400px);gap:2vw}
+.clock{font-family:Anton,Impact,sans-serif;font-size:min(8vw,12vh);color:#fff;background:#000a2e;border:4px solid var(--gold);border-radius:50%;width:1.7em;height:1.7em;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,200,61,.5)}
+.clock.low{color:var(--red);animation:blink .5s infinite}
+.total{text-align:right}
+.total .score{display:inline-block;font-size:min(7vw,10vh)}
+.goal{font-weight:900;letter-spacing:.18em;color:var(--gold2);text-transform:uppercase;font-size:min(1.6vw,2.3vh)}
+.ans-list{font-size:min(1.4vw,2vh);color:#cfdcff;margin-top:.3vh;display:none}
+.ans-list.on{display:block}
+/* end */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+.winner{font-family:Anton,Impact,sans-serif;font-size:min(9vw,14vh);color:var(--gold);text-shadow:0 6px 0 #7a3c00,0 0 40px rgba(255,200,61,.6);text-align:center;line-height:1}
+.final{display:flex;gap:3vw;justify-content:center;margin:3vh 0}
+.final .team{flex-direction:column;min-width:22vw;text-align:center}
+.keys{font-size:min(1.3vw,1.8vh);color:#9fb0d8;margin-top:1vh;text-align:center}
+</style>
+</head>
+<body>
+<div class="beams"><i></i><i></i><i></i></div>
+
+<!-- ======================= SETUP ======================= -->
+<section class="screen on" id="sSetup" style="justify-content:center;gap:2vh">
+  <div>
+    <div class="tag">ARIN 320 · Unit 7 · AI Lab Sprint</div>
+    <div class="logo">AI FEUD</div>
+  </div>
+  <div class="panel" style="display:grid;grid-template-columns:1fr 1.25fr;gap:3vw;width:min(92vw,1300px)">
+    <div>
+      <label class="l" for="pw">Host passcode</label><input class="tn" id="pw" type="password" autocomplete="off" placeholder="Only the instructor knows this">
+      <div id="pwMsg" style="color:#ff8a8a;font-weight:700;min-height:1.3em;font-size:min(1.5vw,2.1vh)"></div>
+      <label class="l" for="tA">Team 1</label><input class="tn" id="tA" value="Team Iwakuni">
+      <label class="l" for="tB">Team 2</label><input class="tn" id="tB" value="Team Yokota">
+      <div style="display:flex;gap:1vw;flex-wrap:wrap;margin-top:2.4vh">
+        <button class="big" id="go">Start the game</button>
+        
+      </div>
+      <p class="keys">Type the host passcode to unlock the questions. Keep your printed answer key off the shared screen.</p>
+    </div>
+    <div>
+      <label class="l">How to play</label>
+      <ol class="rules">
+        <li><b>A team keeps answering until it misses.</b> The game shows whose turn it is.</li>
+        <li><b>Right answer:</b> the team gets those points and answers again.</li>
+        <li><b>Wrong answer:</b> a strike, and the turn passes to the other team. Three strikes end the round.</li>
+        <li>The round also ends when every answer is found. Then select <b>Next round</b>.</li>
+        <li><b>Rounds 5 and 6 are double. Round 7 is triple.</b> Fast Feud is optional at the end.</li>
+      </ol>
+      <p class="keys">The points show how central each answer is to Unit 7. Higher points, more central.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MAIN BOARD ======================= -->
+<section class="screen" id="sMain">
+  <div class="top">
+    <div class="team" id="T0"><div class="nm" title="Select to fix this score"><small id="c0"></small><span id="n0"></span></div><div class="score" id="s0">0</div></div>
+    <div class="bankbox"><div class="lbl">TURN</div><div class="score turnbox" id="bank">-</div></div>
+    <div class="team r" id="T1"><div class="nm" title="Select to fix this score"><small id="c1"></small><span id="n1"></span></div><div class="score" id="s1">0</div></div>
+  </div>
+  <div class="rlabel" id="rlabel"></div>
+  <div class="q" id="qtext"></div>
+  <div class="board"><div class="bulbs" id="bulbs"></div><div class="grid" id="grid"></div></div>
+  <div class="strikes" id="strikes"><i class="off">X</i><i class="off">X</i><i class="off">X</i></div>
+  <div class="host" id="host"></div>
+</section>
+
+<!-- ======================= FAST FEUD ======================= -->
+<section class="screen" id="sFast">
+  <div class="ffhead">
+    <div><div class="logo" style="font-size:min(6vw,9vh);text-align:left">FAST FEUD</div><div class="goal" id="ffWho"></div></div>
+    <div class="clock" id="clock">20</div>
+    <div class="total"><div class="goal">Goal: 200 points</div><div class="score" id="ffTotal">0</div></div>
+  </div>
+  <div class="ff"><table id="ffTable"></table></div>
+  <div class="host" id="ffHost"></div>
+</section>
+
+<!-- ======================= END ======================= -->
+<section class="screen" id="sEnd" style="justify-content:center">
+  <div class="tag">Final scores</div>
+  <div class="winner" id="winTxt"></div>
+  <div class="final" id="finalBox"></div>
+  <div class="panel" style="max-width:min(90vw,1100px);text-align:center">
+    <p class="rules" style="list-style:none;padding:0;font-size:min(2vw,2.8vh)">Game points are not your grade. Every student who played earns the same sprint points. Now save your Unit 7 lecture answers as a PDF and upload it with your <b>AI Use Disclosure Form</b>.</p>
+  </div>
+  <div style="margin-top:2vh;display:flex;gap:1vw"><button class="ghost" id="again">Back to the board</button></div>
+</section>
+
+<div class="mini"><button id="mSound">Sound: on</button><button id="mFull">Full screen</button><button id="mSkip">Go to Fast Feud</button><button id="mHome">Setup</button></div>
+<div id="bigx"></div>
+<div id="flash"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   QUESTIONS. Points add to 100 in each round. "ok" lists answers a host
+   can accept as the same answer. Edit freely; the board fits up to 8.
+   ===================================================================== */
+/* Questions and answers are encrypted. The host unlocks them with the passcode on the setup screen. */
+let ROUNDS=[], SPARES=[], FAST=[];
+const ENC={"s": "PRxVXMCX4YQMI9bxlckMgw==", "i": "LLpix2pF9eUGV3yZ", "c": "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"};
+async function unlock(pass){
+  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},key,b64(ENC.c));
+  const d=JSON.parse(new TextDecoder().decode(pt)); ROUNDS=d.ROUNDS; SPARES=d.SPARES; FAST=d.FAST; }
+const MULT=i=>i<4?1:i<6?2:3;
+
+/* ===================== helpers and sound ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let AC=null, soundOn=store.get('feudSound',true);
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d,type='sine',v=.25,delay=0,slide){ if(!soundOn) return; const a=ac(); if(!a) return; const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+delay;
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02); }
+const SND={ding(){ tone(1046,.5,'triangle',.3); tone(1568,.7,'sine',.22,.08); },
+  buzz(){ tone(110,.8,'sawtooth',.35); tone(116,.8,'square',.15); },
+  fanfare(){ [523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.25,i*.12)); tone(1046,.9,'sine',.2,.5); },
+  tick(){ tone(1800,.05,'square',.08); },
+  whoosh(){ tone(300,.4,'sine',.15,0,1200); }};
+$('#mSound').textContent='Sound: '+(soundOn?'on':'off');
+$('#mSound').onclick=()=>{ soundOn=!soundOn; store.set('feudSound',soundOn); $('#mSound').textContent='Sound: '+(soundOn?'on':'off'); };
+$('#mFull').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); }
+function flash(txt,sub){ $('#flash').innerHTML=`<div>${txt}${sub?`<small>${sub}</small>`:''}</div>`; $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on'); clearTimeout(flash.t); flash.t=setTimeout(()=>$('#flash').classList.remove('on'),1700); }
+function countTo(el,to){ const from=+el.textContent||0; if(from===to){ el.textContent=to; return; } const steps=24; let i=0; clearInterval(el._c);
+  el._c=setInterval(()=>{ i++; el.textContent=Math.round(from+(to-from)*i/steps); if(i>=steps){ clearInterval(el._c); el.textContent=to; } },28); }
+/* marquee bulbs */
+(function(){ const b=$('#bulbs'); let h=''; const n=34; for(let i=0;i<n;i++){ const t=i/n; let x,y; if(t<.25){x=t*4;y=0}else if(t<.5){x=1;y=(t-.25)*4}else if(t<.75){x=1-(t-.5)*4;y=1}else{x=0;y=1-(t-.75)*4}
+  h+=`<i style="left:calc(${x*100}% - 6px);top:calc(${y*100}% - 6px);animation-delay:${(i%2)*.6}s"></i>`; } b.innerHTML=h; })();
+
+/* ===================== game state ===================== */
+const G=store.get('feudGame',null)||{teams:[{n:'Team Iwakuni',s:0},{n:'Team Yokota',s:0}],r:0,order:ROUNDS.map((_,i)=>({src:'R',i})),spare:0};
+let R=null; // round state
+const save=()=>store.set('feudGame',G);
+function cur(){ const o=G.order[G.r]; return o.src==='R'?ROUNDS[o.i]:SPARES[o.i]; }
+/* ===== Simple turn-taking rules =====
+   A team keeps answering until it gives a wrong answer. Then the turn passes to the other team.
+   Right answer: that team gets the points right away and goes again. Wrong answer: a strike and the turn passes.
+   The round ends when the board is full or after 3 strikes. */
+function newRound(){ R={open:[],strikes:0,turn:G.r%2,phase:'play',log:[]}; drawMain(); }
+function drawTeams(){ [0,1].forEach(k=>{ $('#n'+k).textContent=G.teams[k].n; $('#s'+k).textContent=G.teams[k].s;
+  const on=R&&R.phase==='play'&&R.turn===k; $('#T'+k).classList.toggle('ctl',on); $('#c'+k).textContent=on?'Your turn':''; });
+  $('#bank').textContent=R&&R.phase==='play'?G.teams[R.turn].n.replace(/^Team\s+/,''):'Done'; }
+function drawMain(){ const Q=cur(), m=MULT(G.r);
+  $('#rlabel').textContent=`Round ${G.r+1} of ${G.order.length}`+(m===2?' · Double points':m===3?' · Triple points':'');
+  $('#qtext').textContent=Q.q;
+  const g=$('#grid'); g.innerHTML='';
+  for(let i=0;i<8;i++){ const a=Q.a[i]; const d=document.createElement('div'); d.className='tile'+(a?'':' empty')+(R.open.includes(i)?' open':'');
+    d.innerHTML=`<div class="in"><div class="f"><span>${i+1}</span></div><div class="b"><span class="a">${a?a[0]:''}</span><span class="p">${a?a[1]*m:''}</span></div></div>`;
+    if(a) d.onclick=()=>reveal(i); g.appendChild(d); }
+  drawStrikes(); drawTeams(); drawHost(); }
+function drawStrikes(){ $$('#strikes i').forEach((x,i)=>x.classList.toggle('off',i>=R.strikes)); }
+function drawHost(){ const h=$('#host'); let st='', btn='';
+  if(R.phase==='play'){ const t=G.teams[R.turn].n;
+    st=`<b>${t}'s turn.</b> Right: select the answer (they go again). Wrong: select <b>Wrong</b> (the turn passes).`;
+    btn=`<button class="big red" data-x>✕ Wrong</button><button class="ghost" data-skip>Skip turn</button>${R.open.length?'':'<button class="ghost" data-swap>Swap question</button>'}<button class="ghost" data-end>End round</button>`; }
+  else { const last=G.r>=G.order.length-1; st=`<b>Round over.</b> ${R.msg||''}`;
+    btn=`<button class="big" data-next>${last?'Go to Fast Feud →':'Next round →'}</button>`; }
+  h.innerHTML=`<span class="st">${st}</span>${btn}`;
+  h.querySelectorAll('[data-x]').forEach(b=>b.onclick=strike);
+  h.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{ switchTurn(); });
+  h.querySelectorAll('[data-swap]').forEach(b=>b.onclick=swap);
+  h.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>endRound('You ended the round.'));
+  h.querySelectorAll('[data-next]').forEach(b=>b.onclick=next); }
+function switchTurn(){ if(R.phase!=='play') return; R.turn=1-R.turn; SND.whoosh(); drawTeams(); drawHost(); }
+function reveal(i){ if(R.open.includes(i)) return; const Q=cur(); if(!Q.a[i]) return;
+  const tl=$$('#grid .tile')[i]; R.open.push(i);
+  if(R.phase!=='play'){ tl.classList.add('open','missed'); return; }
+  tl.classList.add('open'); SND.ding(); const pts=Q.a[i][1]*MULT(G.r), k=R.turn;
+  G.teams[k].s+=pts; save(); countTo($('#s'+k),G.teams[k].s); flash('+'+pts,G.teams[k].n);
+  if(R.open.length===Q.a.length){ setTimeout(()=>endRound('Every answer was found.'),900); return; }
+  drawHost(); }
+function bigX(n){ $('#bigx').innerHTML=Array.from({length:n},()=>'<i>X</i>').join(''); $('#bigx').classList.remove('on'); void $('#bigx').offsetWidth; $('#bigx').classList.add('on'); SND.buzz(); clearTimeout(bigX.t); bigX.t=setTimeout(()=>$('#bigx').classList.remove('on'),950); }
+function strike(){ if(R.phase!=='play') return; R.strikes=Math.min(3,R.strikes+1); bigX(R.strikes); drawStrikes();
+  if(R.strikes>=3){ setTimeout(()=>endRound('Three wrong answers.'),1000); return; }
+  setTimeout(switchTurn,900); }
+function endRound(why){ if(R.phase!=='play') return; R.phase='done'; R.msg=why+' The answers nobody found are shown in gray.'; drawTeams(); revealRest(); drawHost(); SND.fanfare(); }
+function revealRest(){ const Q=cur(); let k=0; Q.a.forEach((_,i)=>{ if(!R.open.includes(i)) setTimeout(()=>{ R.open.push(i); $$('#grid .tile')[i].classList.add('open','missed'); tone(700,.15,'triangle',.15); },(k++)*300); }); }
+function swap(){ if(G.spare>=SPARES.length){ alert('No spare questions left.'); return; } G.order[G.r]={src:'S',i:G.spare++}; save(); newRound(); }
+function next(){ if(G.r>=G.order.length-1){ startFast(); return; } G.r++; save(); newRound(); }
+
+/* fix a score by selecting a team name */
+[0,1].forEach(k=>$('#T'+k+' .nm').onclick=()=>{ const v=prompt(`Set the score for ${G.teams[k].n}:`,G.teams[k].s); if(v===null) return; const n=parseInt(v,10); if(!isNaN(n)){ G.teams[k].s=n; save(); drawTeams(); } });
+
+/* keyboard */
+document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+  if($('#sMain').classList.contains('on')){ if(/^[1-8]$/.test(e.key)) reveal(+e.key-1); else if(e.key==='x'||e.key==='X') strike(); }
+  if(e.key==='f'||e.key==='F') $('#mFull').click(); });
+
+/* ===================== setup ===================== */
+$('#tA').value=G.teams[0].n; $('#tB').value=G.teams[1].n;
+$('#go').onclick=async()=>{ ac();
+  if(!ROUNDS.length){ try{ await unlock($('#pw').value.trim()); $('#pwMsg').textContent=''; }catch(e){ $('#pwMsg').textContent='Wrong passcode. Try again.'; return; } }
+  if(!G.order||!G.order.length) G.order=ROUNDS.map((_,i)=>({src:'R',i})); const keep=G.r>0||G.teams.some(t=>t.s); if(keep&&!confirm('Continue the saved game? Select Cancel to start a new game.')){ G.teams.forEach(t=>t.s=0); G.r=0; G.spare=0; G.order=ROUNDS.map((_,i)=>({src:'R',i})); G.ff=null; }
+  G.teams[0].n=$('#tA').value.trim()||'Team 1'; G.teams[1].n=$('#tB').value.trim()||'Team 2'; save(); show('sMain'); newRound(); SND.fanfare(); };
+$('#mHome').onclick=()=>{ clearInterval(FF.timer); show('sSetup'); };
+$('#mSkip').onclick=()=>{ if(!ROUNDS.length){ $('#pwMsg').textContent='Type the host passcode and select Start the game first.'; return; } startFast(); };
+$('#again').onclick=()=>{ if(!ROUNDS.length) return; show('sMain'); if(!R) newRound(); else drawMain(); };
+['#pw','#tA','#tB'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter') $('#go').click(); }));
+
+/* ===================== FAST FEUD ===================== */
+const FF={p:0,timer:null,left:20,rows:null};
+function startFast(){ show('sFast'); clearInterval(FF.timer);
+  const lead=G.teams[0].s>=G.teams[1].s?0:1; FF.team=lead; FF.p=0;
+  FF.rows=G.ff||FAST.map(()=>[{a:'',pts:''},{a:'',pts:''}]); FF.shown=G.ffShown||[[],[]];
+  drawFast(); flash('FAST FEUD',G.teams[lead].n); SND.fanfare(); }
+function ffTotal(){ let t=0; [0,1].forEach(p=>FF.shown[p].forEach(i=>t+=+FF.rows[i][p].pts||0)); return t; }
+function drawFast(){ const tm=G.teams[FF.team].n; $('#ffWho').textContent=`${tm} · Player ${FF.p+1} · ${FF.p?25:20} seconds`;
+  $('#clock').textContent=FF.left=FF.p?25:20; $('#clock').classList.remove('low');
+  $('#ffTable').innerHTML=FAST.map((Q,i)=>`<tr><td>${i+1}. ${Q.q}<div class="ans-list" data-al="${i}">${Q.a.map(a=>a[0]+' '+a[1]).join(' · ')}</div></td>`+
+    [0,1].map(p=>`<td class="col${p===0&&FF.p===1&&!FF.unhide?' hide':''}" style="width:30%"><div style="display:flex;gap:.5vw;align-items:center"><input data-r="${i}" data-p="${p}" class="fa" placeholder="Player ${p+1}" value="${FF.rows[i][p].a.replace(/"/g,'&quot;')}" ${p!==FF.p?'disabled':''}>`+
+      (FF.shown[p].includes(i)?`<span class="shown">${+FF.rows[i][p].pts||0}</span>`:`<input class="pts" data-r="${i}" data-p="${p}" placeholder="pts" value="${FF.rows[i][p].pts}" ${p!==FF.p?'disabled':''}>`)+`</div></td>`).join('')+`</tr>`).join('');
+  $$('#ffTable input').forEach(inp=>inp.oninput=()=>{ const r=+inp.dataset.r,p=+inp.dataset.p; if(inp.classList.contains('pts')) FF.rows[r][p].pts=inp.value.replace(/[^0-9]/g,''); else FF.rows[r][p].a=inp.value; G.ff=FF.rows; save(); });
+  $('#ffTotal').textContent=ffTotal();
+  const h=$('#ffHost');
+  h.innerHTML=`<span class="st">Type each answer as the player says it. Enter the points from the answer key, or 0.</span>
+    <button class="big" id="ffStart">Start the clock</button><button class="big red" id="ffDup">Already said. Try again</button>
+    <button class="big" id="ffShow">Reveal Player ${FF.p+1}'s points</button>
+    ${FF.p===0?'<button class="ghost" id="ffP2">Player 2 →</button>':'<button class="ghost" id="ffUn">'+(FF.unhide?'Hide':'Show')+' Player 1</button>'}
+    <button class="ghost" id="ffList">Show the top answers</button><button class="ghost" id="ffEnd">Final scores</button>`;
+  $('#ffStart').onclick=startClock; $('#ffDup').onclick=()=>{ SND.buzz(); setTimeout(SND.buzz,250); };
+  $('#ffShow').onclick=revealFast;
+  if($('#ffP2')) $('#ffP2').onclick=()=>{ clearInterval(FF.timer); FF.p=1; FF.unhide=false; drawFast(); };
+  if($('#ffUn')) $('#ffUn').onclick=()=>{ FF.unhide=!FF.unhide; drawFast(); };
+  $('#ffList').onclick=()=>$$('.ans-list').forEach(x=>x.classList.toggle('on'));
+  $('#ffEnd').onclick=endGame;
+  const first=$(`#ffTable input.fa[data-p="${FF.p}"]`); if(first) first.focus(); }
+function startClock(){ clearInterval(FF.timer); FF.left=FF.p?25:20; $('#clock').textContent=FF.left; $('#clock').classList.remove('low');
+  FF.timer=setInterval(()=>{ FF.left--; $('#clock').textContent=FF.left; if(FF.left<=5){ $('#clock').classList.add('low'); SND.tick(); }
+    if(FF.left<=0){ clearInterval(FF.timer); SND.buzz(); flash("TIME!"); } },1000); }
+function revealFast(){ clearInterval(FF.timer); const p=FF.p; let k=0;
+  FAST.forEach((_,i)=>{ if(FF.shown[p].includes(i)) return; setTimeout(()=>{ FF.shown[p].push(i); G.ffShown=FF.shown; save(); const pts=+FF.rows[i][p].pts||0; pts?SND.ding():SND.buzz(); drawFast(); countTo($('#ffTotal'),ffTotal());
+      if(FF.shown[p].length===FAST.length&&p===1) setTimeout(()=>{ if(ffTotal()>=200){ flash('200!','You win Fast Feud'); SND.fanfare(); confetti(); } },900); },(k++)*900); }); }
+function endGame(){ clearInterval(FF.timer); show('sEnd'); const T=G.teams, f=ffTotal(), w=T[0].s===T[1].s?-1:T[0].s>T[1].s?0:1;
+  $('#winTxt').textContent=w<0?'A TIE!':T[w].n+' WINS!';
+  $('#finalBox').innerHTML=T.map((t,i)=>`<div class="team${i===w?' ctl':''}"><div class="nm">${t.n}</div><div class="score">${t.s}</div></div>`).join('')+
+    `<div class="team"><div class="nm">Fast Feud<small>${f>=200?'Goal reached':'Goal: 200'}</small></div><div class="score">${f}</div></div>`;
+  SND.fanfare(); confetti(); }
+
+/* confetti */
+function confetti(){ const cv=$('#confetti'), x=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const C=['#ffc83d','#2e6bff','#e0262f','#2fd27a','#ffffff','#b06bff'], P=Array.from({length:220},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,s:6+Math.random()*8,c:C[Math.floor(Math.random()*C.length)]}));
+  let f=0; (function step(){ x.clearRect(0,0,cv.width,cv.height); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.r+=.1; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); });
+    if(++f<320) requestAnimationFrame(step); else x.clearRect(0,0,cv.width,cv.height); })(); }
+</script>
+</body>
+</html>
