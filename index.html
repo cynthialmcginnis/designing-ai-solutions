@@ -570,6 +570,8 @@
 .reveal #chChain .node span{font-size:.66em!important}
 .reveal .flipc .bk{justify-content:center;gap:.5em}.reveal .flipc .bk b{display:inline}
 .reveal .flipc .bk .bkh{font-family:Fraunces,serif;font-size:1.15em;color:var(--sec)}
+.reveal .do2 p b{color:inherit;text-transform:none;letter-spacing:0;font-size:1em;display:inline}
+.reveal .ctl span b{font-family:inherit;text-align:left}
 
 </style>
 </head>
@@ -889,19 +891,19 @@
 
 <section data-prevent-swipe data-sec="2" data-init="rev" class="dense" data-secname="Human review" data-act="rev">
   <div class="kicker">Simulation · Human review</div>
-  <h2>Time, information, authority: which one helps the reviewer most?</h2>
-  <div class="do2"><div><b>The story</b><p>A technician reviews 50 claims the AI flagged. The AI is wrong about 10 of them. Can the technician catch those 10 mistakes? It depends on the three needs: <b>time</b>, <b>information</b>, and <b>authority</b>. You control all three below.</p></div><div><b>What you do</b><ol><li>Start with 15 seconds and no boxes checked. Select <b>Run 50 claims</b>.</li><li>Check <b>2. Information</b>. Run again.</li><li>Check <b>3. Authority</b>. Run again.</li><li>Move <b>1. Time</b> to 90 seconds. Run again.</li><li>Compare your runs in the table.</li></ol></div></div>
+  <h2>Time, information, authority: which one helps Ana most?</h2>
+  <div class="do2"><div><b>The story</b><p><b>Ana</b> is a technician at the base finance office. This morning the AI tool flagged <b>50 travel claims</b> as "likely error." Ana must open each flagged claim and decide: <b>send it back</b> to the member, or <b>pay it</b>.</p><p>The AI is wrong about <b>10</b> of the 50. Those claims are fine. If Ana trusts the AI, those 10 members wait weeks for money they are owed. How many of the 10 can Ana catch? It depends on her <b>time</b>, her <b>information</b>, and her <b>authority</b>.</p></div><div><b>What you do</b><ol><li>Start with 15 seconds and no boxes checked. Select <b>Run 50 claims</b>.</li><li>Check <b>2. Information</b>. Run again.</li><li>Check <b>3. Authority</b>. Run again.</li><li>Move <b>1. Time</b> to 90 seconds. Run again.</li><li>Compare your runs in the table.</li></ol></div></div>
   <div class="grid2" style="grid-template-columns:1fr 1fr;gap:.9em;align-items:start;margin-top:.4em">
     <div>
       <div class="ctl"><span><b>1. Time:</b> seconds per claim</span><input type="range" id="rvT" min="5" max="120" value="15"><b id="rvTv">15</b></div>
       <label class="chk"><input type="checkbox" id="rvI"> <span><b>2. Information:</b> the screen shows the reason for the flag</span></label>
-      <label class="chk"><input type="checkbox" id="rvA"> <span><b>3. Authority:</b> the reviewer may overrule the AI</span></label>
+      <label class="chk"><input type="checkbox" id="rvA"> <span><b>3. Authority:</b> Ana may overrule the AI</span></label>
       <div class="row"><button class="btn" id="rvGo">Run 50 claims</button><button class="btn ghost" id="rvMid">Michigan's setup</button><button class="btn ghost" id="rvKai">Kaiser's setup</button></div>
       <div class="card plain msg big" id="rvMsg">Select <b>Run 50 claims</b> to start.</div>
     </div>
     <div><div class="cases" id="rvGrid" style="max-width:400px;grid-template-columns:repeat(10,1fr)"></div>
       <table class="t rvlog" id="rvLog"><tr><th>Run</th><th>1. Time</th><th>2. Information</th><th>3. Authority</th><th>Mistakes caught</th></tr></table>
-      <div class="key"><span><i class="dot" style="background:#2a7a4c"></i>AI was right</span><span><i class="dot" style="background:#1d5fa8"></i>AI wrong, reviewer caught it</span><span><i class="dot" style="background:#b3362c"></i>AI wrong, reviewer missed it</span></div></div>
+      <div class="key"><span><i class="dot" style="background:#2a7a4c"></i>AI was right</span><span><i class="dot" style="background:#1d5fa8"></i>AI wrong, Ana caught it</span><span><i class="dot" style="background:#b3362c"></i>AI wrong, Ana missed it</span></div></div>
   </div>
   <aside class="notes">A teaching model, not real data. Information helps the most. Without authority, catches are cut in half. Michigan's setup had no reviewer at all.</aside>
 </section>
@@ -1828,8 +1830,8 @@ INIT.rev=()=>{ INIT._rn=0;
     let p=review?Math.min(.95,(info?.45:.08)+(sec/120)*(info?.55:.25)):0; if(review&&!auth) p*=.5;
     const caught=Math.round(p*10), res={}; wrong.forEach((i,k)=>{ res[i]=k<caught; }); draw(res);
     const hrs=Math.round(sec*300/3600*10)/10;
-    $('#rvMsg').innerHTML=!review?`<b class="miss">No reviewer at all.</b> All 10 mistakes went straight to the people. That was Michigan.`
-      :`<b class="${caught>=8?'ok':caught>=4?'fa':'miss'}">The reviewer caught ${caught} of the 10 mistakes.</b> `+(!info?'Without the reason, the reviewer cannot tell which flags are wrong. ':!auth?'Without authority, the reviewer is afraid to overrule the AI. ':sec<30?'With so little time, the reviewer still misses some. ':'This reviewer has all three needs.');
+    $('#rvMsg').innerHTML=!review?`<b class="miss">No reviewer at all.</b> Nobody checks the AI, so all 10 mistakes reach the members. That was Michigan.`
+      :`<b class="${caught>=8?'ok':caught>=4?'fa':'miss'}">Ana caught ${caught} of the 10 mistakes.</b> ${10-caught} members wait weeks for their money. `+(!info?'Without the reason, Ana cannot tell which flags are wrong. ':!auth?'Without authority, Ana is afraid to overrule the AI. ':sec<30?'With so little time per claim, Ana still misses some. ':'Ana has all three needs.');
     const lg=$('#rvLog'); if(lg){ const n=lg.rows.length; if(n>6) lg.deleteRow(1); lg.insertAdjacentHTML('beforeend',`<tr><td>${review?'Run '+(++INIT._rn):'Michigan'}</td><td>${review?sec+' sec':'none'}</td><td>${review&&info?'Yes':'No'}</td><td>${review&&auth?'Yes':'No'}</td><td><b>${caught} of 10</b></td></tr>`); }
     if(review&&info) done('rev');
     relayout(); };
